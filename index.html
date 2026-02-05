@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Asmita ❤️</title>
+  <meta name="description" content="A playful Valentine card with accessible, performant animations." />
+
+  <style>
+    :root{
+      --bg1: #ff4d6d;
+      --bg2: #ff9aa2;
+      --card-bg: rgba(255,255,255,0.18);
+      --muted-white: rgba(255,255,255,0.9);
+      --accent: #ff4d6d;
+      --radius: 24px;
+      --max-width: 420px;
+      --button-padding: 13px 26px;
+    }
+
+    /* Layout */
+    html,body{
+      height:100%;
+      margin:0;
+      font-family: "Segoe UI", Roboto, "Helvetica Neue", system-ui, Arial, sans-serif;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      background: linear-gradient(135deg,var(--bg1),var(--bg2));
+      color:white;
+    }
+
+    main{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+      box-sizing:border-box;
+    }
+
+    /* Card */
+    .card{
+      background:var(--card-bg);
+      padding:32px;
+      border-radius:var(--radius);
+      text-align:center;
+      max-width:var(--max-width);
+      width:100%;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.28);
+      box-sizing:border-box;
+      color:var(--muted-white);
+    }
+
+    h1{
+      font-size:1.6rem;
+      margin:0 0 10px 0;
+      line-height:1.1;
+    }
+
+    p.lead{
+      font-size:1rem;
+      margin:0 0 18px 0;
+      line-height:1.5;
+      color:rgba(255,255,255,0.95);
+    }
+
+    /* Buttons area */
+    .buttons{
+      margin-top:20px;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      gap:12px;
+      position:relative;
+      min-height:64px;
+    }
+
+    button{
+      border:none;
+      padding:var(--button-padding);
+      font-size:1rem;
+      border-radius:999px;
+      cursor:pointer;
+      transition:transform .22s ease, box-shadow .22s ease, opacity .18s ease;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+      will-change:transform;
+    }
+
+    button:focus{
+      outline:3px solid rgba(255,255,255,0.18);
+      outline-offset:4px;
+    }
+
+    #yes{
+      background:white;
+      color:var(--accent);
+      font-weight:700;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+    }
+
+    #yes:hover{
+      transform:scale(1.06);
+    }
+
+    /* 'No' is playful but accessible:
+       - We use transform to move it (better for performance)
+       - Movement only when pointer devices are present
+       - Keyboard users can tab to and activate the button normally
+    */
+    #no{
+      background: rgba(255,255,255,0.22);
+      color:white;
+      position:relative;
+      transform: translate(0,0);
+      min-width:92px;
+    }
+
+    /* Result card (initially hidden) */
+    .result{
+      display:none;
+      background: rgba(255,255,255,0.9);
+      color: #222;
+    }
+    .result .pulse{
+      animation: pulse 0.9s ease infinite alternate;
+      color:var(--accent);
+    }
+
+    @keyframes pulse{
+      from{transform:scale(1);}
+      to{transform:scale(1.08);}
+    }
+
+    /* Heart animation uses CSS variable --duration and transforms */
+    .heart{
+      position:fixed;
+      bottom:-40px;
+      font-size:22px;
+      pointer-events:none;
+      transform: translateY(0) rotate(0deg);
+      opacity:1;
+      will-change: transform, opacity;
+      animation-name: floatUp;
+      animation-timing-function: linear;
+      animation-fill-mode: forwards;
+      z-index: 9999;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    }
+
+    @keyframes floatUp{
+      0%{
+        transform: translateY(0) rotate(0deg) scale(1);
+        opacity:1;
+      }
+      100%{
+        transform: translateY(-120vh) rotate(360deg) scale(1.05);
+        opacity:0;
+      }
+    }
+
+    /* Respect user's motion preference */
+    @media (prefers-reduced-motion: reduce){
+      .heart,
+      .pulse,
+      #yes:hover{
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    /* Responsive */
+    @media (max-width:420px){
+      .card{ padding:22px; border-radius:18px; }
+      h1{ font-size:1.35rem; }
+      .buttons{ gap:10px; }
+      button{ padding:11px 18px; font-size:0.95rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="card" id="card" role="dialog" aria-labelledby="card-title" aria-describedby="card-desc" aria-modal="true">
+      <h1 id="card-title">Asmita 😘</h1>
+
+      <p id="card-desc" class="lead">
+        You are my favorite habit,<br/>
+        my sweetest distraction,<br/>
+        and the reason my heart misbehaves. 😏<br/><br/>
+        So tell me honestly…<br/>
+        will you be my Valentine tonight<br/>
+        and every night after that? ❤️🔥
+      </p>
+
+      <div class="buttons" aria-hidden="false">
+        <button id="yes" type="button" aria-label="Yes — come closer">Yes… come closer 😘</button>
+        <button id="no" type="button" aria-label="No" title="Try to click me">No 🙈</button>
+      </div>
+    </section>
+
+    <!-- Result: shown after Yes -->
+    <section class="card result" id="result" aria-live="polite" tabindex="-1">
+      <h1 class="pulse">I knew it 😏❤️</h1>
+      <p class="lead">
+        Lucky me.<br/><br/>
+        I get your smile,<br/>
+        your warmth,<br/>
+        your kisses,<br/>
+        and your time — all mine tonight. 🔥💋<br/><br/>
+        Happy Valentine’s Day, Asmita 💖
+      </p>
+    </section>
+  </main>
+
+  <script>
+    // Improved JS: accessible behavior, transform-based movement, requestAnimationFrame-based hearts,
+    // heart pooling and bounded heart count to avoid memory leaks.
+
+    (function(){
+      const noBtn = document.getElementById('no');
+      const yesBtn = document.getElementById('yes');
+      const card = document.getElementById('card');
+      const result = document.getElementById('result');
+
+      // Movement settings
+      const pointerCanHover = window.matchMedia && window.matchMedia('(hover: hover)').matches;
+      const MOVE_PADDING = 8; // gap from edges
+      const MOVE_FREQUENCY_MS = 120; // min ms between moves to avoid jank
+      let lastMove = 0;
+
+      // Heart animation settings
+      const MAX_HEARTS = 30;
+      const SPAWN_INTERVAL_MS = 180; // approximate spawn interval
+      const HEART_LIFETIME_MS_MIN = 3000;
+      const HEART_LIFETIME_MS_MAX = 5500;
+      let lastSpawnTime = 0;
+      let heartsRunning = false;
+      let rafId = null;
+      const heartPool = [];
+      let activeCount = 0;
+
+      // Helpers: clamp
+      const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+      // Move the "no" button using transforms (better for performance)
+      function moveNoButtonRandomly(){
+        // Restrict to pointer devices so keyboard users remain accessible
+        if (!pointerCanHover) return;
+        const now = Date.now();
+        if (now - lastMove < MOVE_FREQUENCY_MS) return;
+        lastMove = now;
+
+        const container = noBtn.parentElement;
+        const contRect = container.getBoundingClientRect();
+        const btnRect = noBtn.getBoundingClientRect();
+
+        const maxX = Math.max(0, contRect.width - btnRect.width - MOVE_PADDING*2);
+        const maxY = Math.max(0, contRect.height - btnRect.height - MOVE_PADDING*2);
+
+        // keep movement reasonable so button stays visible
+        const x = Math.round((Math.random() * maxX) - (maxX/2));
+        const y = Math.round((Math.random() * maxY) - (maxY/2));
+
+        noBtn.style.transform = `translate(${x}px, ${y}px)`;
+      }
+
+      // Keyboard-friendly: on focus via keyboard, avoid fleeing (so users can tab to it)
+      function resetNoTransform(){
+        noBtn.style.transform = '';
+      }
+
+      // Event wiring
+      // Only move on mouseover or pointerenter (not focus)
+      noBtn.addEventListener('pointerenter', (e) => {
+        // ensure it's a fine pointer (not touch)
+        if (e.pointerType === 'mouse' || e.pointerType === 'pen') {
+          moveNoButtonRandomly();
+        }
+      });
+
+      // Also move on touchstart for fun (but do not block keyboard)
+      noBtn.addEventListener('touchstart', (e) => {
+        // Prevent immediate click on touch; but allow user to tap if they want.
+        moveNoButtonRandomly();
+      }, {passive:true});
+
+      // Reset transform when it receives keyboard focus so it can be activated
+      noBtn.addEventListener('focus', resetNoTransform);
+
+      // Keyboard support for yes
+      yesBtn.addEventListener('click', showResult);
+      yesBtn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          showResult();
+        }
+      });
+
+      // Show result: hide original, reveal result, start hearts
+      function showResult(){
+        // Hide original card for screen readers
+        card.style.display = 'none';
+        result.style.display = '';
+        result.focus && result.focus();
+        startHearts();
+      }
+
+      // HEARTS: Pooling + requestAnimationFrame-based spawn loop + bounded count
+
+      function createHeartElement(){
+        const d = document.createElement('div');
+        d.className = 'heart';
+        d.setAttribute('aria-hidden','true');
+        d.innerText = '❤️';
+        return d;
+      }
+
+      function spawnHeart(){
+        if (activeCount >= MAX_HEARTS) return;
+
+        let el = heartPool.pop();
+        if (!el) el = createHeartElement();
+
+        activeCount++;
+        const left = Math.random() * 92; // vw percent
+        const duration = HEART_LIFETIME_MS_MIN + Math.random() * (HEART_LIFETIME_MS_MAX - HEART_LIFETIME_MS_MIN);
+        el.style.left = left + 'vw';
+        el.style.animationDuration = (duration/1000) + 's';
+        el.style.fontSize = (18 + Math.random()*12) + 'px';
+        document.body.appendChild(el);
+
+        // Recycle after its lifetime
+        setTimeout(() => {
+          // guard: element may already be removed if user navigated away
+          if (el && el.parentNode) el.parentNode.removeChild(el);
+          activeCount = Math.max(0, activeCount - 1);
+          heartPool.push(el);
+        }, duration + 80);
+      }
+
+      // RAF loop to spawn hearts at approx intervals; uses timestamp for timing
+      function heartLoop(ts){
+        if (!heartsRunning) return;
+        if (!lastSpawnTime) lastSpawnTime = ts;
+        if (ts - lastSpawnTime >= SPAWN_INTERVAL_MS) {
+          spawnHeart();
+          lastSpawnTime = ts;
+        }
+        rafId = requestAnimationFrame(heartLoop);
+      }
+
+      function startHearts(){
+        if (heartsRunning) return;
+        heartsRunning = true;
+        lastSpawnTime = 0;
+        rafId = requestAnimationFrame(heartLoop);
+
+        // Stop after a reasonable amount of time to avoid endless DOM churn
+        setTimeout(stopHearts, 9000);
+      }
+
+      function stopHearts(){
+        heartsRunning = false;
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+
+      // Make sure to clean up when user navigates away or page hidden
+      window.addEventListener('pagehide', stopHearts, {once:true});
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stopHearts();
+      });
+
+      // Accessibility: close result with Escape to return to card (optional)
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (result.style.display !== 'none') {
+            // hide result and restore original
+            result.style.display = 'none';
+            card.style.display = '';
+            stopHearts();
+            resetNoTransform();
+            yesBtn.focus();
+          }
+        }
+      });
+
+      if (!pointerCanHover) {
+        resetNoTransform();
+      }
+
+      result.setAttribute('hidden', 'true');
+      const originalShowResult = showResult;
+      showResult = function(){
+        result.removeAttribute('hidden');
+        originalShowResult();
+      };
+
+    })();
+  </script>
+</body>
+</html>
